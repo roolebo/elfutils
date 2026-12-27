@@ -2976,12 +2976,23 @@ process_symtab (Ebl *ebl, unsigned int nsyms, Elf64_Word idx,
 
                   if (vernaux != NULL && vernaux->vna_other == *versym)
                     {
+                      const char *ver_name;
+                      if (use_dynamic_segment == true)
+			{
+			  if (symstr_data != NULL
+			      && validate_str (symstr_data->d_buf,
+					       vernaux->vna_name,
+					       symstr_data->d_size))
+			    ver_name = ((char *)symstr_data->d_buf
+					+ vernaux->vna_name);
+			  else
+			    ver_name = NULL;
+			}
+                      else
+			ver_name = elf_strptr (ebl->elf, verneed_stridx,
+					       vernaux->vna_name);
                       printf ("@%s (%u)",
-                              use_dynamic_segment == true
-                                  ? (char *)symstr_data->d_buf
-                                        + vernaux->vna_name
-                                  : elf_strptr (ebl->elf, verneed_stridx,
-                                                vernaux->vna_name),
+                              ver_name != NULL ? ver_name : "???",
                               (unsigned int)vernaux->vna_other);
                       check_def = 0;
                     }
@@ -3023,12 +3034,25 @@ process_symtab (Ebl *ebl, unsigned int nsyms, Elf64_Word idx,
                           &verdaux_mem);
 
                       if (verdaux != NULL)
-                        printf ((*versym & 0x8000) ? "@%s" : "@@%s",
-                                use_dynamic_segment == true
-                                    ? (char *)symstr_data->d_buf
-                                          + verdaux->vda_name
-                                    : elf_strptr (ebl->elf, verdef_stridx,
-                                                  verdaux->vda_name));
+			{
+			  const char *ver_name;
+			  if (use_dynamic_segment == true)
+			    {
+			      if (symstr_data != NULL
+				  && validate_str (symstr_data->d_buf,
+						   verdaux->vda_name,
+						   symstr_data->d_size))
+				ver_name = ((char *)symstr_data->d_buf
+						+ verdaux->vda_name);
+			      else
+				ver_name = NULL;
+			    }
+			  else
+			    ver_name = elf_strptr (ebl->elf, verdef_stridx,
+						   verdaux->vda_name);
+			  printf ((*versym & 0x8000) ? "@%s" : "@@%s",
+				  ver_name != NULL ? ver_name : "???");
+			}
                     }
                 }
             }

@@ -133,10 +133,9 @@ validate_str (const char *str, size_t from, size_t to)
 #if HAVE_DECL_MEMRCHR
   // Check end first, which is likely a zero terminator,
   // to prevent function call
-  return (to > 0
+  return (from < to
 	  && (str[to - 1] == '\0'
-	      || (to > from
-		  && memrchr (&str[from], '\0', to - from - 1) != NULL)));
+	      || memrchr (&str[from], '\0', to - from - 1) != NULL));
 #else
   do {
     if (to <= from)
